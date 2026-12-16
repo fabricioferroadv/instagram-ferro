@@ -168,6 +168,22 @@ def acha(id_post):
 
 # ---------------------------------------------------------------- comandos
 
+ATENDIMENTO = "Atendimento Online para todo Brasil.\n📱 Whatsapp (46) 99918-8802"
+
+
+def com_atendimento(legenda):
+    """Toda descrição leva o atendimento depois de todo o conteúdo e antes das hashtags (14/12/2026)."""
+    legenda = re.sub(r"(?mi)^\W*(atendimento (online|100%)[^\n]*|whatsapp:? \(46\) 99918-?8802\.?)[ \t]*$", "",
+                     legenda.replace("\r\n", "\n"))
+    linhas = legenda.strip().split("\n")
+    corte = len(linhas)
+    while corte and (not linhas[corte - 1].strip() or linhas[corte - 1].lstrip().startswith("#")):
+        corte -= 1
+    corpo = re.sub(r"\n{3,}", "\n\n", "\n".join(linhas[:corte])).strip()
+    tags = "\n".join(linhas[corte:]).strip()
+    return "\n\n".join(x for x in (corpo, ATENDIMENTO, tags) if x)
+
+
 def cmd_agendar(a):
     sincroniza()
     origem = Path(a.pasta)
@@ -186,7 +202,7 @@ def cmd_agendar(a):
     leg = origem / "legenda.txt"
     if not leg.exists():
         sys.exit(f"Falta legenda.txt em {origem}")
-    legenda = leg.read_text(encoding="utf-8-sig").strip()
+    legenda = com_atendimento(leg.read_text(encoding="utf-8-sig"))
 
     quando = le_quando(a.quando)
     recusa_passado(quando)
